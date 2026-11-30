@@ -177,6 +177,21 @@ It is lightweight and can be easily customized to add more commands as per your 
 
 ---
 
+## Attendance text archive (Firebase)
+
+The bot can archive text messages from one configured work group. Create a Firebase project with Firestore enabled, create a service account with Firestore access, and keep its JSON key outside this repository.
+
+1. Copy `.env.example` to `.env`.
+2. In each work group, run `.groupinfo` and add its group ID to `ATTENDANCE_GROUP_IDS`, separating multiple IDs with commas.
+3. Set `FIREBASE_SERVICE_ACCOUNT_PATH` to the local service account JSON file.
+4. Install dependencies with `npm install` and restart the bot.
+
+The bot writes plain text and captions from image messages to the Firestore `attendanceMessages` collection, along with the group, sender, WhatsApp message ID, and timestamp. For an image with a caption, only the caption is saved; the image itself is never downloaded or stored. Messages with audio, video, documents, stickers, or other attachments are not archived. View-once messages, private chats, bot commands, and messages from other groups are also excluded.
+
+For compatibility, the previous `ATTENDANCE_GROUP_ID` setting is still accepted when `ATTENDANCE_GROUP_IDS` is not set. Archiving is disabled until the Firebase service-account path and at least one group ID are configured. The Firebase Admin SDK bypasses Firestore security rules, so protect the service account key and restrict access to the project. Records are not automatically deleted; inform group participants about the archive and set a retention policy before using it for real attendance data.
+
+---
+
 ## 🛠️ Setup & Installation
 
 ### Prerequisites

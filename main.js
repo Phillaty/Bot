@@ -116,6 +116,7 @@ const { stupidCommand } = require('./commands/stupid');
 const stickerTelegramCommand = require('./commands/stickertelegram');
 const textmakerCommand = require('./commands/textmaker');
 const { handleAntideleteCommand, handleMessageRevocation, storeMessage } = require('./commands/antidelete');
+const { captureAttendanceMessage } = require('./lib/attendanceArchive');
 const clearTmpCommand = require('./commands/cleartmp');
 const setProfilePicture = require('./commands/setpp');
 const { setGroupDescription, setGroupName, setGroupPhoto } = require('./commands/groupmanage');
@@ -233,6 +234,12 @@ async function handleMessages(sock, messageUpdate, printLog) {
             message.message?.imageMessage?.caption?.trim() ||
             message.message?.videoMessage?.caption?.trim() ||
             '';
+
+        try {
+            await captureAttendanceMessage(message);
+        } catch (error) {
+            console.error('[attendance] Falha ao arquivar mensagem:', error);
+        }
 
         // Only log command usage
         if (userMessage.startsWith('.')) {
